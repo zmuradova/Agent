@@ -39,10 +39,26 @@ def index():
 
 @app.route('/', methods=['POST'])
 def add_student():
-    name = request.form['name']
-    grade = int(request.form['grade'])
-    students.append({'name': name, 'grade': grade})
-    return redirect('/')
+    try:
+        name = request.form['name']
+        grade = int(request.form['grade'])
+        if not name or not isinstance(grade, int) or grade < 0 or grade > 100:
+            raise ValueError("Invalid input. Please enter a non-empty name and a grade between 0 and 100.")
+        students.append({'name': name, 'grade': grade})
+        return redirect('/')
+    except ValueError as e:
+        return render_template_string('''
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <title>Error</title>
+            </head>
+            <body>
+                <h1>Error</h1>
+                <p>{{ e }}</p>
+            </body>
+            </html>
+        ''', e=e)
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5001)
