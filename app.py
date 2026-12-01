@@ -52,9 +52,8 @@ def add_student():
         grade = int(request.form['grade'])
         if not name or not isinstance(grade, int) or grade < 0 or grade > 100:
             raise ValueError("Invalid input. Please enter a non-empty name and a grade between 0 and 100.")
-        new_id = next_id
-        next_id += 1
-        students.append({'id': new_id, 'name': name, 'grade': grade})
+        next_id += 1  # Initialize next_id before using it
+        students.append({'id': next_id, 'name': name, 'grade': grade})
         return redirect('/')
     except ValueError as e:
         return render_template_string('''
