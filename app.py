@@ -3,6 +3,7 @@ from flask import Flask, render_template_string, request, redirect
 app = Flask(__name__)
 
 students = []
+next_id = 1
 
 @app.route('/')
 def index():
@@ -33,7 +34,10 @@ def index():
                     <td>{{ student['id'] }}</td>
                     <td>{{ student['name'] }}</td>
                     <td>{{ student['grade'] }}</td>
-                    <td><a href="/delete/{{ student['id'] }}">Delete</a></td>
+                    <td><form method="post" action="/delete/{{ student['id'] }}">
+                        <input type="hidden" name="id" value="{{ student['id'] }}">
+                        <button type="submit">Delete</button>
+                    </form></td>
                 </tr>
                 {% endfor %}
             </table>
@@ -48,7 +52,9 @@ def add_student():
         grade = int(request.form['grade'])
         if not name or not isinstance(grade, int) or grade < 0 or grade > 100:
             raise ValueError("Invalid input. Please enter a non-empty name and a grade between 0 and 100.")
-        students.append({'id': len(students) + 1, 'name': name, 'grade': grade})
+        new_id = next_id
+        next_id += 1
+        students.append({'id': new_id, 'name': name, 'grade': grade})
         return redirect('/')
     except ValueError as e:
         return render_template_string('''
