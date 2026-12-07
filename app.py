@@ -43,16 +43,17 @@ def index():
             </table>
         </body>
         </html>
-    ''')
+    ''', students=students)
 
 @app.route('/', methods=['POST'])
 def add_student():
+    global next_id
     try:
         name = request.form['name']
         grade = int(request.form['grade'])
         if not name or not isinstance(grade, int) or grade < 0 or grade > 100:
             raise ValueError("Invalid input. Please enter a non-empty name and a grade between 0 and 100.")
-        next_id += 1  # Initialize next_id before using it
+        next_id += 1
         students.append({'id': next_id, 'name': name, 'grade': grade})
         return redirect('/')
     except ValueError as e:
@@ -69,11 +70,11 @@ def add_student():
             </html>
         ''', e=e)
 
-@app.route('/delete/<int:id>')
+@app.route('/delete/<int:id>', methods=['POST'])
 def delete_student(id):
     global students
     students = [student for student in students if student['id'] != id]
     return redirect('/')
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5001)
+    app.run(host='0.0.0.0', port=5000)
